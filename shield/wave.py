@@ -1,0 +1,105 @@
+"""
+Subcontroller module for Missile Shield
+
+This module contains the subcontroller to manage a single wave in the Missile
+Shield game. Instances of Wave represent a single game, read from a JSON.
+Whenever you load a new wave, you are expected to make a new instance of this
+class.
+
+The subcontroller Wave manages the silos, cities and all of the incoming
+missiles. However, those classes are all defined in models.py. In general, this
+module should not contain any classes other than Wave. If you need a new
+class, it should go in the the models.py module.
+
+# Andrew Policastro and Rodney Jones jr | amp464 & rj456
+# DATE COMPLETED HERE
+"""
+from game2d import *
+from consts import *
+from models import *
+
+import random
+# PRIMARY RULE: Wave can only access attributes in models.py using getters
+# and setters. Wave is NOT allowed to access anything in app.py (Subcontrollers
+# are not permitted to access anything in their parent. To see why, take CS 3152)
+
+
+class Wave(object):
+    """
+    This class controls a single level of Missile Command.
+
+    This subcontroller has a reference to the silos, the cities, and the target
+    reticule. It also generates the missile from the JSON file. Aside from the
+    target reticule, all of these are classes defined in models.py.
+
+    If you want to pause the game, tell this controller to draw, but do not
+    update. See subcontrollers.py from lecture for an example. This class will
+    be similar to that one in many ways.
+
+    All attributes of this class are to be hidden. No attribute should be
+    accessed  without going through a getter/setter first. However, just
+    because you have an attribute does not mean that you have to have a getter
+    for it. For example, the MissileShielf app probably never needs to access
+    the attribute for the target reticule, so there is no need for a getter.
+    """
+    pass
+    # HIDDEN ATTRIBUTES
+    # Attribute _data: The information for this wave
+    # Invariant: _data is a dictionary containing wave information
+    #
+    # Attribute _target: The aiming target
+    # Invariant: _target is a Target object
+    #
+    # Attribute _silos: The missile silos
+    # Invariant: _silos is a list of three Silo objects
+    #
+    # Attribute _cities: The cities to protect
+    # Invariant: _cities is a list of six City objects
+
+    def __init__(self,data):
+        """
+        Initializes a wave with a target, three silos, and six cities.
+
+        Parameter data: The information loaded from the wave file
+        Precondition: data is a dictionary with valid wave information
+        """
+        self._data = data
+        self._silos = []
+        self._cities = []
+
+        self._target = Target(
+            x=GAME_WIDTH/2, y=GAME_HEIGHT/2,
+            width=AIM_WIDTH, height=AIM_HEIGHT,
+            source=AIM_IMAGE)
+
+        slot_width = GAME_WIDTH/9
+        for slot in range(9):
+            x = slot_width*slot + slot_width/2
+
+            if slot == 0 or slot == 4 or slot == 8:
+                silo = Silo(
+                    x=x, y=SILO_HEIGHT/2,
+                    width=SILO_WIDTH, height=SILO_HEIGHT,
+                    source=SILO_IMAGE)
+                self._silos.append(silo)
+            else:
+                city = City(
+                    x=x, y=CITY_OFFSET + CITY_HEIGHT/2,
+                    width=CITY_WIDTH, height=CITY_HEIGHT,
+                    source=CITY_IMAGE)
+                self._cities.append(city)
+
+    def draw(self,view):
+        """
+        Draws the silos, cities, and aiming target.
+
+        Parameter view: The view used to display the objects
+        Precondition: view is a GView object
+        """
+        for silo in self._silos:
+            silo.draw(view)
+
+        for city in self._cities:
+            city.draw(view)
+
+        self._target.draw(view)
