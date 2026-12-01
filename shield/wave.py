@@ -103,3 +103,5 @@ class Wave(object):
             city.draw(view)
 
         self._target.draw(view)
+
+    def update(self, keyboard, dt):
