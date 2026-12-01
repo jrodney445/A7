@@ -104,7 +104,7 @@ class Wave(object):
 
         self._target.draw(view)
 
-    def update(self, dt, input):
+    def update(self, keyboard, dt):
         """
         Animates the Target, moving it on the screen
         based off keyboard input from the user
@@ -112,23 +112,23 @@ class Wave(object):
         Parameter dt: The time since the last animation frame.
         Precondition: dt is a float.
 
-        Parameter input: The keyboard input from the user
-        Precondition: input is instance of GInput
+        Parameter keyboard: The keyboard input from the user
+        Precondition: keyboard is instance of GInput
         """
         assert type(dt) == float, "incorrect value for dt"
-        assert isinstance(input,GInput), "input is not associated with the GInput class"
+        assert isinstance(keyboard,GInput), "input is not associated with the GInput class"
 
         #setting up the speed equation
         speed = dt*AIM_SPEED_STEP
 
         #checking input and altering speed based off
-        if input.is_key_down('up'):
+        if keyboard.is_key_down('up'):
             self._target.y += speed
-        elif input.is_key_down('down'):
+        elif keyboard.is_key_down('down'):
             self._target.y -= speed
-        elif input.is_key_down('left'):
+        elif keyboard.is_key_down('left'):
             self._target.x -= speed
-        elif input.is_key_down('right'):
+        elif keyboard.is_key_down('right'):
             self._target.x += speed
 
 
