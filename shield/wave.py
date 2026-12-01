@@ -103,3 +103,38 @@ class Wave(object):
             city.draw(view)
 
         self._target.draw(view)
+
+    def update(self, dt, input):
+        """
+        Animates the Target, moving it on the screen
+        based off keyboard input from the user
+
+        Parameter dt: The time since the last animation frame.
+        Precondition: dt is a float.
+
+        Parameter input: The keyboard input from the user
+        Precondition: input is instance of GInput
+        """
+        assert type(dt) == float, "incorrect value for dt"
+        assert isinstance(input,GInput), "input is not associated with the GInput class"
+
+        #setting up the speed equation
+        speed = dt*AIM_SPEED_STEP
+
+        #checking input and altering speed based off
+        if input.is_key_down('up'):
+            self._target.y += speed
+        elif input.is_key_down('down'):
+            self._target.y -= speed
+        elif input.is_key_down('left'):
+            self._target.x -= speed
+        elif input.is_key_down('right'):
+            self._target.x += speed
+
+
+
+        # Change the angle
+        self.angle = self.angle+da % (2*math.pi)
+        pos=self._polar_to_coord(ANIMATION_RADIUS,self.angle)
+        self.ellipse.x = pos[0]
+        self.ellipse.y = pos[1]

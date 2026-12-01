@@ -172,6 +172,8 @@ class MissileShield(GameApp):
             self._wave = Wave(data)
             self._state = STATE_ACTIVE
 
+        _wave.update(self.input,dt)
+
     def draw(self):
         """
         Draws the game objects to the view.
