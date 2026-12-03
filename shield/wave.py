@@ -67,10 +67,8 @@ class Wave(object):
         self._silos = []
         self._cities = []
 
-        self._target = Target(
-            x=GAME_WIDTH/2, y=GAME_HEIGHT/2,
-            width=AIM_WIDTH, height=AIM_HEIGHT,
-            source=AIM_IMAGE)
+
+        self._target = Target(x=GAME_WIDTH/2, y=GAME_HEIGHT/2)
 
         slot_width = GAME_WIDTH/9
         for slot in range(9):
@@ -104,7 +102,7 @@ class Wave(object):
 
         self._target.draw(view)
 
-    def update(self, keyboard, dt):
+    def update(self, input, dt):
         """
         Animates the Target, moving it on the screen
         based off keyboard input from the user
@@ -112,29 +110,37 @@ class Wave(object):
         Parameter dt: The time since the last animation frame.
         Precondition: dt is a float.
 
-        Parameter keyboard: The keyboard input from the user
-        Precondition: keyboard is instance of GInput
+        Parameter input: The keyboard input from the user
+        Precondition: input is instance of GInput
         """
         assert type(dt) == float, "incorrect value for dt"
-        assert isinstance(keyboard,GInput), "input is not associated with the GInput class"
+        assert isinstance(input,GInput), "input is not associated with the GInput class"
 
         #setting up the speed equation
         speed = dt*AIM_SPEED_STEP
 
+        # Increase the target's stored speed while a key is held
+        if (input.is_key_down('up') or input.is_key_down('down') or
+            input.is_key_down('left') or input.is_key_down('right')):
+            self._target.set_speed(
+                min(self._target.get_speed() + AIM_SPEED_STEP,
+                    AIM_SPEED_LIMIT))
+        else:
+            self._target.set_speed(0)
+
+        # Replace the initial movement amount with the updated one
+        speed = dt * self._target.get_speed()
         #checking input and altering speed based off
-        if keyboard.is_key_down('up'):
+        if input.is_key_down('up'):
             self._target.y += speed
-        elif keyboard.is_key_down('down'):
+        elif input.is_key_down('down'):
             self._target.y -= speed
-        elif keyboard.is_key_down('left'):
+        elif input.is_key_down('left'):
             self._target.x -= speed
-        elif keyboard.is_key_down('right'):
+        elif input.is_key_down('right'):
             self._target.x += speed
 
-
-
-        # Change the angle
-        self.angle = self.angle+da % (2*math.pi)
-        pos=self._polar_to_coord(ANIMATION_RADIUS,self.angle)
-        self.ellipse.x = pos[0]
-        self.ellipse.y = pos[1]
+        self._target.x = max(AIM_WIDTH / 2,
+            min(self._target.x, GAME_WIDTH - AIM_WIDTH / 2))
+        self._target.y = max(SILO_HEIGHT + AIM_HEIGHT / 2,
+            min(self._target.y, GAME_HEIGHT - AIM_HEIGHT / 2))

@@ -76,6 +76,7 @@ class City(GImage):
 
 
 class Target(GImage):
+
     """
     A class representing the target reticule
 
@@ -84,14 +85,56 @@ class Target(GImage):
     AIM_SPEED_STEP pixels per second, and increases until it reaches
     AIM_SPEED_LIMIT
     """
-    pass
-    # LIST ALL HIDDEN ATTRIBUTES HERE
+
+    #_speed: The target's speed in pixels per second
+    #Invariant: an int or float in between 0 and AIM_SPEED_LIMIT inclusive
 
     # GETTERS AND SETTERS (ONLY ADD IF YOU NEED THEM)
+    def get_speed(self):
+        return self._speed
+
+    def set_speed(self,speed):
+        """
+        Sets the the speed of the target
+
+        Parameter speed: intended speed of the target
+        Precondition: speed is an int or float in between 0 and AIM_SPEED_LIMIT
+        """
+
+        #asserting preconditions
+        assert type(speed) == int or type(speed) == float, "incorrect type for speed"
+        assert speed >= 0 and speed <= AIM_SPEED_LIMIT
+        self._speed = speed
 
     # INITIALIZER TO SET THE ATTRIBUTES
+    def __init__(self,x,y):
+
+        """
+        Initializer for the Target obect. The coordinates x and y represent the
+        position at the center of the target
+
+        Parameter x: x position for where the target should start
+        Precondition: can be an integer or float | can only be values
+        >= AIM_WIDTH / 2 and <= GAME_WIDTH - AIM_WIDTH / 2
+
+        Parameter y: y position for where the target shouls start
+        Precondition: can only be an integer or float | can only be values
+        >= SILO_HEIGHT + AIM_HEIGHT / 2 and <= GAME_HEIGHT - AIM_HEIGHT / 2
+
+        """
+
+        #asserting preconditions
+        assert (type(x) == float or type(x) == int) and (type(y) == float or type(y) == int), "incorrect type for x or y"
+        assert (x >= AIM_WIDTH / 2 and x <= GAME_WIDTH - AIM_WIDTH/2), "x out of bounds"
+        assert (y >= SILO_HEIGHT + AIM_HEIGHT / 2 and y <= GAME_HEIGHT - AIM_HEIGHT / 2), "y out of bounds"
+
+        #this super line accesses the __init__ from the GImage class to define our target
+        super().__init__(x=x,y=y,width=AIM_WIDTH,height=AIM_HEIGHT,source=AIM_IMAGE)
+        #adding a hidden speed attribute to target
+        self._speed = 0
 
     # ADDITIONAL METHODS AS NEEDED
+
 
 
 class Bomb(GEllipse):

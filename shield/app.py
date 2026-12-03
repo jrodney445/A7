@@ -171,8 +171,8 @@ class MissileShield(GameApp):
             data = self.load_json(DEFAULT_WAVE)
             self._wave = Wave(data)
             self._state = STATE_ACTIVE
-
-        _wave.update(self.input,dt)
+        elif self._state == STATE_ACTIVE:
+            self._wave.update(self.input,dt)
 
     def draw(self):
         """
