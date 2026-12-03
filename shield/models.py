@@ -133,6 +133,7 @@ class Target(GImage):
         #adding a hidden speed attribute to target
         self._speed = 0
 
+
     # ADDITIONAL METHODS AS NEEDED
 
 
@@ -159,8 +160,7 @@ class Bomb(GEllipse):
     def __init__(self, x, destination_x, destination_y, time):
 
         """
-        Initializer for bomb object. The variables destination_x and destination_y
-        do not refer to the building or silo that will be hit by the bomb
+        Initializer for bomb object.
 
         Parameter x: The starting x position of the bomb
         Precondition:
@@ -180,12 +180,16 @@ class Bomb(GEllipse):
             height=BOMB_RADIUS*2, fillcolor=BOMB_COLOR)
 
         self._start_x = x
-        self._start_y = y
+        self._start_y = GAME_HEIGHT
         self._startTime = time
-        self._destinaiton_x = x
-        self._destination_y = y
+        self._destinaiton_x = destination_x
+        self._destination_y = destination_y
 
-        #
+    def get_start_time(self):
+        """Returns the number of seconds into the wave this bomb starts."""
+        
+        return self._startTime
+
 
     # ADDITIONAL METHODS AS NEEDED
 

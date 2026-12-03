@@ -1,6 +1,6 @@
-{   
+{
 	"speed" : 30.0,
-    "missiles" : [
+		"bombs" : [
 		{
 			"x"			: 378,
 			"target"  	: 3,

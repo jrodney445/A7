@@ -87,6 +87,10 @@ class Wave(object):
                     source=CITY_IMAGE)
                 self._cities.append(city)
 
+        self._elapsed = 0.0
+        self._bombs = []
+        self._create_bombs()
+
     def draw(self,view):
         """
         Draws the silos, cities, and aiming target.
@@ -144,3 +148,26 @@ class Wave(object):
             min(self._target.x, GAME_WIDTH - AIM_WIDTH / 2))
         self._target.y = max(SILO_HEIGHT + AIM_HEIGHT / 2,
             min(self._target.y, GAME_HEIGHT - AIM_HEIGHT / 2))
+
+    def _create_bombs(self):
+        """Creates the bombs described by this wave's data."""
+        buildings = [
+            self._silos[0],
+            self._cities[0],
+            self._cities[1],
+            self._cities[2],
+            self._silos[1],
+            self._cities[3],
+            self._cities[4],
+            self._cities[5],
+            self._silos[2]
+        ]
+
+        for info in self._data["bombs"]:
+            building = buildings[info["target"]]
+            bomb = Bomb(
+                x=info["x"],
+                destination_x=building.x,
+                destination_y=building.top,
+                time=info["time"])
+            self._bombs.append(bomb)
