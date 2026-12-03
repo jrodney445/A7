@@ -146,12 +146,46 @@ class Bomb(GEllipse):
     until it collides with a silo or city (or where a city should be). At
     that point it is destroyed.
     """
-    pass
-    # LIST ALL HIDDEN ATTRIBUTES HERE
 
+    # LIST ALL HIDDEN ATTRIBUTES HERE
+        #start_x: starting x position of the bomb
+        #start_y: starting y position of the bomb
+        #startTime: How many seconds into the game the bomb should be dropped
+        #destination_x: the x position of the bomb target
+        #destination_y: the y positino of the bomb target
     # GETTERS AND SETTERS (ONLY ADD IF YOU NEED THEM)
 
     # INITIALIZER TO SET THE ATTRIBUTES
+    def __init__(self, x, destination_x, destination_y, time):
+
+        """
+        Initializer for bomb object. The variables destination_x and destination_y
+        do not refer to the building or silo that will be hit by the bomb
+
+        Parameter x: The starting x position of the bomb
+        Precondition:
+
+        Parameter destination_x: The x position of the bomb target
+        Precondition:
+
+        Parameter destination_y: The y position of the bomb target
+        Precondition:
+
+        Parameter time: How many seconds into the wave it should start falling
+        Precondition:
+        """
+
+        #super call to the __init__  in GEllipse to create our bombs
+        super().__init__(x=x, y=GAME_HEIGHT, width=BOMB_RADIUS*2,
+            height=BOMB_RADIUS*2, fillcolor=BOMB_COLOR)
+
+        self._start_x = x
+        self._start_y = y
+        self._startTime = time
+        self._destinaiton_x = x
+        self._destination_y = y
+
+        #
 
     # ADDITIONAL METHODS AS NEEDED
 
