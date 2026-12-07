@@ -76,9 +76,7 @@ class Wave(object):
 
             if slot == 0 or slot == 4 or slot == 8:
                 silo = Silo(
-                    x=x, y=SILO_HEIGHT/2,
-                    width=SILO_WIDTH, height=SILO_HEIGHT,
-                    source=SILO_IMAGE)
+                    x=x, y=SILO_HEIGHT/2)
                 self._silos.append(silo)
             else:
                 city = City(
@@ -104,7 +102,12 @@ class Wave(object):
         for city in self._cities:
             city.draw(view)
 
-        self._target.draw(view)
+        for bomb in self._bombs:
+            if bomb.get_active() == True:
+                bomb.draw(view)
+
+        if self._target != None:
+            self._target.draw(view)
 
     def update(self, input, dt):
         """
@@ -122,6 +125,8 @@ class Wave(object):
 
         #setting up the speed equation
         speed = dt*AIM_SPEED_STEP
+        #addding dt to elapsed time
+        self._elapsed += dt
 
         # Increase the target's stored speed while a key is held
         if (input.is_key_down('up') or input.is_key_down('down') or
@@ -149,6 +154,37 @@ class Wave(object):
         self._target.y = max(SILO_HEIGHT + AIM_HEIGHT / 2,
             min(self._target.y, GAME_HEIGHT - AIM_HEIGHT / 2))
 
+        destroyed = []
+
+        for bomb in self._bombs:
+            start = bomb.get_start_time()
+            elapsed = self._elapsed
+            if elapsed >= start:
+                bomb.set_active(True)
+                bomb.send_bomb(self._data["speed"],dt)
+                if bomb.has_arrived():
+                    for silo in self._silos:
+                        if (silo.x == bomb.get_destination_x() and
+                            silo.top == bomb.get_destination_y()):
+                            silo.set_ammo(0)
+                            break
+
+                    for city in self._cities:
+                        if (city.x == bomb.get_destination_x() and
+                            city.top == bomb.get_destination_y()):
+                            self._cities.remove(city)
+                            break
+
+                    destroyed.append(bomb)
+
+        for bomb in destroyed:
+            self._bombs.remove(bomb)
+
+        if self.has_lost():
+            self._bombs.clear()
+            self._target = None
+
+
     def _create_bombs(self):
         """Creates the bombs described by this wave's data."""
         buildings = [
@@ -171,3 +207,14 @@ class Wave(object):
                 destination_y=building.top,
                 time=info["time"])
             self._bombs.append(bomb)
+
+
+    def has_lost(self):
+        """
+        Returns True if the player has lost the game, returns False otherwise
+        """
+
+        if len(self._cities) == 0:
+            return True
+        else:
+            return False

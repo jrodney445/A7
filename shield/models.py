@@ -44,10 +44,46 @@ class Silo(GImage):
     # LIST ALL HIDDEN ATTRIBUTES HERE
 
     # GETTERS AND SETTERS (ONLY ADD IF YOU NEED THEM)
+    def get_ammo(self):
+        """Returns the silo's remaining ammunition count"""
+
+        return self._ammo
+
+    def set_ammo(self,ammo):
+        """
+        Sets the silos ammo count to 'ammo' amount
+
+        Parameter ammo: Amount of ammo to set to silo
+        Precondition: Ammo is an int in b/t 0 and AMMO_COUNT
+        """
+
+        assert (type(ammo) == int) and (ammo >= 0 and ammo <= AMMO_COUNT), \
+         "incorrect value for ammo"
+
+        self._ammo = ammo
+        self._label.text = str(ammo)
 
     # INITIALIZER TO SET THE ATTRIBUTES
+    def __init__(self,x,y):
+        super().__init__(x=x, y=y, width=SILO_WIDTH,
+            height=SILO_HEIGHT, source=SILO_IMAGE)
+        self._ammo = AMMO_COUNT
+        self._label = GLabel(text = str(self._ammo),x = x,
+            y = y, font_size = 20)
 
     # ADDITIONAL METHODS AS NEEDED
+    def draw(self, view):
+        """
+        Allows for the silo to display both the image and ammunition count
+
+        Parameter view:
+        Precondition: View is a GView object
+        """
+        assert isinstance(view, GView), "Paramter view not instance of GView"
+
+        super().draw(view)
+        self._label.draw(view)
+
 
 
 class City(GImage):
@@ -71,6 +107,7 @@ class City(GImage):
     # GETTERS AND SETTERS (ONLY ADD IF YOU NEED THEM)
 
     # INITIALIZER TO SET THE ATTRIBUTES
+
 
     # ADDITIONAL METHODS AS NEEDED
 
@@ -153,8 +190,18 @@ class Bomb(GEllipse):
         #start_y: starting y position of the bomb
         #startTime: How many seconds into the game the bomb should be dropped
         #destination_x: the x position of the bomb target
-        #destination_y: the y positino of the bomb target
+        #destination_y: the y positino of the bomb
+        #_tail: The trail behind the bomb
+            #Invariant: _tail is a GPath Object
     # GETTERS AND SETTERS (ONLY ADD IF YOU NEED THEM)
+
+    def get_destination_x(self):
+        """ Returns the x destination coordinate of the bomb"""
+        return self._destination_x
+
+    def get_destination_y(self):
+        """ Retruns the y destination coordinate of the bomb"""
+        return self._destination_y
 
     # INITIALIZER TO SET THE ATTRIBUTES
     def __init__(self, x, destination_x, destination_y, time):
@@ -182,13 +229,82 @@ class Bomb(GEllipse):
         self._start_x = x
         self._start_y = GAME_HEIGHT
         self._startTime = time
-        self._destinaiton_x = destination_x
+        self._destination_x = destination_x
         self._destination_y = destination_y
+        self._active = False
+        self._tail = GPath(points=
+            [self._start_x, self._start_y, self.x, self.y],
+            linewidth = BOMB_RADIUS, linecolor = BOMB_TAIL)
 
     def get_start_time(self):
         """Returns the number of seconds into the wave this bomb starts."""
-        
+
         return self._startTime
+
+    def get_active(self):
+        """Returns the current active status"""
+
+        return self._active
+
+    def set_active(self,active):
+        """Changes the active status of the self bomb object
+
+        Parameter: active
+        Preconditions: Must be a boolean
+        """
+        assert type(active) == bool, "Incorrect type for active"
+        self._active = active
+
+    def send_bomb(self, speed, dt):
+        """
+        Calclualtes distantce to and sends bomb to corresponding target
+
+        Parameter speed: The speed of the bomb
+        Preconditon: Can be a float or an int
+
+        Parameter dt: Time since the previous frame
+        Precondition Can only be a float is is >= 0
+        """
+
+        #asserting preconditions
+        assert type(speed) == float or type(speed) == int, \
+            "incorrect type for int"
+        assert type(dt) == float and dt >= 0, \
+            "inccorect value or type for dt"
+
+        #doing vector math for the trajectory of the bomb
+        dx = self._destination_x - self.x
+        dy = self._destination_y - self.y
+        d = ((dx**2) + (dy**2))**0.5
+
+        if d != 0:
+            vx = (dx/d) * speed
+            vy = (dy/d) * speed
+            self.x = self.x + vx * dt
+            self.y = self.y + vy * dt
+            self._tail.points = [self._start_x, self._start_y, self.x, self.y]
+
+    def has_arrived(self):
+        """
+        Checks to see if the bomb has arrived at its destination
+        """
+        if self.y <= self._destination_y:
+            return True
+        else:
+            return False
+
+
+    def draw(self,view):
+        """
+        Ensures that both the bomb circle and the the bomb path are drawn
+
+        Parameter view: The game window where the bomb is drawn
+        Precondition: view is a GView object
+
+        """
+        self._tail.draw(view)
+        super().draw(view)
+
 
 
     # ADDITIONAL METHODS AS NEEDED

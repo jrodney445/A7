@@ -172,7 +172,31 @@ class MissileShield(GameApp):
             self._wave = Wave(data)
             self._state = STATE_ACTIVE
         elif self._state == STATE_ACTIVE:
-            self._wave.update(self.input,dt)
+            if self.input.is_key_pressed('p'):
+                self._state  = STATE_PAUSED
+                self._text = GLabel(text = "GAMEPLAY PAUSED. PRESS R TO RESUME",
+                    x = self.width/2,
+                    y = self.height/2, font_name = "Neonix.ttf",
+                    font_size = 22, linecolor = "blue", fillcolor = "pink")
+            else:
+                self._wave.update(self.input,dt)
+                if self._wave.has_lost():
+                    self._state = STATE_COMPLETE
+                    self._text = GLabel(text =
+                        "GAME OVER. PRESS R TO PLAY AGAIN",
+                        x = self.width/2,
+                        y = self.height/2, font_name = "Neonix.ttf",
+                        font_size = 22, linecolor = "blue", fillcolor = "pink")
+        elif self._state == STATE_COMPLETE:
+            if self.input.is_key_pressed('r'):
+                self._text = None
+                self._state = STATE_LOADING
+        elif self._state == STATE_PAUSED:
+            if self.input.is_key_pressed('r'):
+                self._state = STATE_CONTINUE
+        elif self._state == STATE_CONTINUE:
+            self._text = None
+            self._state = STATE_ACTIVE
 
     def draw(self):
         """
