@@ -55,6 +55,9 @@ class Wave(object):
     #
     # Attribute _cities: The cities to protect
     # Invariant: _cities is a list of six City objects
+    #
+    # Attribute _rockets: The rockets created by the player
+    # Invariant: _rockets is a list of Rocket objects
 
     def __init__(self,data):
         """
@@ -87,6 +90,7 @@ class Wave(object):
 
         self._elapsed = 0.0
         self._bombs = []
+        self._rockets = []
         self._create_bombs()
 
     def draw(self,view):
@@ -105,6 +109,9 @@ class Wave(object):
         for bomb in self._bombs:
             if bomb.get_active() == True:
                 bomb.draw(view)
+
+        for rocket in self._rockets:
+            rocket.draw(view)
 
         if self._target != None:
             self._target.draw(view)
@@ -154,6 +161,16 @@ class Wave(object):
         self._target.y = max(SILO_HEIGHT + AIM_HEIGHT / 2,
             min(self._target.y, GAME_HEIGHT - AIM_HEIGHT / 2))
 
+        for i in range(3):
+            if input.is_key_pressed(str(i+1)):
+                silo = self._silos[i]
+                if silo.get_ammo() > 0:
+                    silo.set_ammo(silo.get_ammo()-1)
+                    rocket = Rocket(silo.x, silo.top, self._target.x,
+                    self._target.y)
+                    self._rockets.append(rocket)
+        for rocket in self._rockets:
+            rocket.send_rocket(dt)
         destroyed = []
 
         for bomb in self._bombs:

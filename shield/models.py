@@ -323,11 +323,58 @@ class Rocket(GEllipse):
     slowly until it reaches ROCKET_MAX_RADIUS, at which point it is removed.
     Any Bomb object that comes in contact with that explosion is destroyed.
     """
-    pass
     # LIST ALL HIDDEN ATTRIBUTES HERE
 
     # GETTERS AND SETTERS (ONLY ADD IF YOU NEED THEM)
 
     # INITIALIZER TO SET THE ATTRIBUTES
-
+    def __init__(self, x, y, destination_x, destination_y):
+        #super call to the __init__  in GEllipse for the rocket
+        super().__init__(x=x, y=y, width = ROCKET_MIN_RADIUS * 2,
+            height = ROCKET_MIN_RADIUS * 2, fillcolor = ROCKET_COLOR)
+        self._start_x = x
+        self._start_y = y
+        self._destination_x = destination_x
+        self._destination_y = destination_y
+        self._exploding = False
+        self._tail = GPath(points=
+            [self._start_x, self._start_y, self.x, self.y],
+            linewidth = ROCKET_MIN_RADIUS, linecolor = ROCKET_TAIL)
     # ADDITIONAL METHODS AS NEEDED
+    def send_rocket(self, dt):
+        """
+        Calclualtes distantce to and sends rocket to corresponding target
+
+        Parameter dt: Time since the previous frame
+        Precondition Can only be a float is is >= 0
+        """
+
+        #asserting preconditions
+        assert type(dt) == float and dt >= 0, \
+            "inccorect value or type for dt"
+
+        #doing vector math for the trajectory of the rocket
+        dx = self._destination_x - self.x
+        dy = self._destination_y - self.y
+        d = ((dx**2) + (dy**2))**0.5
+
+        if d <= ROCKET_SPEED * dt:
+            self.x = self._destination_x
+            self.y = self._destination_y
+            self._exploding = True
+            self.fillcolor = ROCKET_TAIL
+        else:
+            vx = (dx/d) * ROCKET_SPEED
+            vy = (dy/d) * ROCKET_SPEED
+            self.x = self.x + vx * dt
+            self.y = self.y + vy * dt
+        self._tail.points = [self._start_x, self._start_y, self.x, self.y]
+    def draw(self,view):
+        """
+        Ensures that the rocket and its tail are drawn
+
+        Parameter view: The game window where the rocket is drawn
+        Precondition: view is a GView object
+        """
+        self._tail.draw(view)
+        super().draw(view)
