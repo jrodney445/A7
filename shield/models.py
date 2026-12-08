@@ -326,6 +326,11 @@ class Rocket(GEllipse):
     # LIST ALL HIDDEN ATTRIBUTES HERE
 
     # GETTERS AND SETTERS (ONLY ADD IF YOU NEED THEM)
+    def get_exploding(self):
+        """
+        Returns whether explosion has started.
+        """
+        return self._exploding
 
     # INITIALIZER TO SET THE ATTRIBUTES
     def __init__(self, x, y, destination_x, destination_y):
@@ -369,6 +374,18 @@ class Rocket(GEllipse):
             self.x = self.x + vx * dt
             self.y = self.y + vy * dt
         self._tail.points = [self._start_x, self._start_y, self.x, self.y]
+
+    def expand(self, dt):
+        """
+        Increases the size of the circle in each frame
+
+        Parameter dt: Time since previous frame
+        Precondition: dt is a float >= 0
+        """
+        expansion = 2* ROCKET_STEP_RADIUS * dt
+        self.width = min(self.width + expansion, 2 * ROCKET_MAX_RADIUS)
+        self.height = self.width
+
     def draw(self,view):
         """
         Ensures that the rocket and its tail are drawn
@@ -376,5 +393,6 @@ class Rocket(GEllipse):
         Parameter view: The game window where the rocket is drawn
         Precondition: view is a GView object
         """
-        self._tail.draw(view)
+        if not self._exploding:
+            self._tail.draw(view)
         super().draw(view)

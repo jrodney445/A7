@@ -169,8 +169,19 @@ class Wave(object):
                     rocket = Rocket(silo.x, silo.top, self._target.x,
                     self._target.y)
                     self._rockets.append(rocket)
+
         for rocket in self._rockets:
-            rocket.send_rocket(dt)
+            if rocket.get_exploding():
+                rocket.expand(dt)
+            else:
+                rocket.send_rocket(dt)
+        finished = []
+        for rocket in self._rockets:
+            if rocket.width >= 2 * ROCKET_MAX_RADIUS:
+                finished.append(rocket)
+        for rocket in finished:
+            self._rockets.remove(rocket)
+
         destroyed = []
 
         for bomb in self._bombs:
