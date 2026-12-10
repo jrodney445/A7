@@ -8,7 +8,7 @@ models module. If you are ensure about where a new class should go, post a
 question on Ed Discussion.
 
 # Andrew Policastro and Rodney Jones Jr | amp464 & rj456
-# DATE COMPLETED HERE
+# December 9th, 2026
 """
 from consts import *
 from game2d import *
@@ -71,11 +71,7 @@ class MissileShield(GameApp):
     # Attribute _text: A message to display to the player
     # Invariant: _text is a GLabel, or None if there is no message to display
 
-    # LIST MORE ATTRIBUTES (AND THEIR INVARIANTS) HERE IF NECESSARY
 
-    # DO NOT MAKE A NEW INITIALIZER!
-
-    # THREE MAIN GAMEAPP METHODS
     def start(self):
         """
         Initializes the application.
@@ -111,6 +107,7 @@ class MissileShield(GameApp):
             font_name=BASIC_FONT,
             font_size=32,
             linecolor='white')
+
 
     def update(self,dt):
         """
@@ -161,32 +158,18 @@ class MissileShield(GameApp):
         Precondition: dt is a number (int or float)
         """
 
-        # Keep your existing docstring above this code.
         if self._state == STATE_INACTIVE:
             if self.input.is_key_pressed('s'):
                 self._title = None
                 self._text = None
                 self._state = STATE_LOADING
         elif self._state == STATE_LOADING:
-            data = self.load_json(DEFAULT_WAVE)
-            self._wave = Wave(data)
-            self._state = STATE_ACTIVE
+            self._load_waves()
         elif self._state == STATE_ACTIVE:
-            if self.input.is_key_pressed('p'):
-                self._state  = STATE_PAUSED
-                self._text = GLabel(text = "GAMEPLAY PAUSED. PRESS R TO RESUME",
-                    x = self.width/2,
-                    y = self.height/2, font_name = "Neonix.ttf",
-                    font_size = 22, linecolor = "blue", fillcolor = "pink")
-            else:
+            self._pause_game()
+            if self._state == STATE_ACTIVE:
                 self._wave.update(self.input,dt)
-                if self._wave.has_lost():
-                    self._state = STATE_COMPLETE
-                    self._text = GLabel(text =
-                        "GAME OVER. PRESS R TO PLAY AGAIN",
-                        x = self.width/2,
-                        y = self.height/2, font_name = "Neonix.ttf",
-                        font_size = 22, linecolor = "blue", fillcolor = "pink")
+                self._check_game_over()
         elif self._state == STATE_COMPLETE:
             if self.input.is_key_pressed('r'):
                 self._text = None
@@ -197,6 +180,63 @@ class MissileShield(GameApp):
         elif self._state == STATE_CONTINUE:
             self._text = None
             self._state = STATE_ACTIVE
+
+
+    def _load_waves(self):
+        """
+        Loads the wave and displays error message if the wave fails to load
+        """
+
+        try:
+            data = self.load_json(DEFAULT_WAVE)
+            self._wave = Wave(data)
+            self._state = STATE_ACTIVE
+        except Exception as e:
+            Logger.info(type(e).__name__ + ': ' + str(e))
+            self._text = GLabel(text = "WAVE FAILED TO LOAD | S TO RETRY",
+                x = self.width/2,
+                y = self.height/2, font_name = "Neonix.ttf",
+                font_size = 22, linecolor = "blue", fillcolor = "pink")
+            self._state = STATE_INACTIVE
+
+
+    def _pause_game(self):
+        """
+        Checks if game was paused and changes state
+        and displays label accordingly
+        """
+
+        if self.input.is_key_pressed('p'):
+            self._state  = STATE_PAUSED
+            self._text = GLabel(text = "GAMEPLAY PAUSED. PRESS R TO RESUME",
+                x = self.width/2,
+                y = self.height/2, font_name = "Neonix.ttf",
+                font_size = 22, linecolor = "blue", fillcolor = "pink")
+
+
+    def _check_game_over(self):
+        """
+        Checks to see if the player has won or lost the game and
+        displays the corresponding message.
+        """
+
+        if self._wave.has_lost():
+            self._state = STATE_COMPLETE
+            self._text = GLabel(text =
+                "GAME OVER. PRESS R TO PLAY AGAIN",
+                x = self.width/2,
+                y = self.height/2, font_name = "Neonix.ttf",
+                font_size = 22, linecolor = "blue", fillcolor = "pink")
+        if self._wave.has_won():
+            self._state = STATE_COMPLETE
+            score = str(self._wave.calc_score())
+            self._text = GLabel(text =
+                "GAME WON! FINAL SCORE: " + score +
+                "\n PRESS R TO RESTART",
+                x = self.width/2,
+                y = self.height/2, font_name = "Neonix.ttf",
+                font_size = 22, linecolor = "blue", fillcolor = "pink")
+
 
     def draw(self):
         """
@@ -211,7 +251,6 @@ class MissileShield(GameApp):
         need to add a draw method to the class Wave. We suggest the latter.
         See the example subcontroller.py from lecture.
         """
-        # Keep your existing docstring above this code.
         self._background.draw(self.view)
 
         if self._wave is not None:
@@ -222,5 +261,3 @@ class MissileShield(GameApp):
 
         if self._text is not None:
             self._text.draw(self.view)
-
-    # HELPER METHODS FOR THE STATES GO HERE

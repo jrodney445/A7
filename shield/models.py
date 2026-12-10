@@ -13,7 +13,7 @@ If you are unsure about  whether to make a new class or not, please ask on
 Ed Discussions. We will answer.
 
 # Andrew Policastro and Rodney Jones jr | amp464 & rj456
-# DATE COMPLETED HERE
+# December 9th, 2026
 """
 from consts import *
 from game2d import *
@@ -40,14 +40,18 @@ class Silo(GImage):
     attributes you inherit from GImage. You only need them for new attributes
     that you create.
     """
-    pass
-    # LIST ALL HIDDEN ATTRIBUTES HERE
 
-    # GETTERS AND SETTERS (ONLY ADD IF YOU NEED THEM)
+    #Attribute _ammo: The remaining ammo in the silo
+    #Invariant: An int between 0 and AMMO_COUNT, inclusive
+    #
+    #Attribute _label: The label displaying the silo's ammo count
+    #Invariant: A GLabel object whose text displays _ammo
+    #
     def get_ammo(self):
         """Returns the silo's remaining ammunition count"""
 
         return self._ammo
+
 
     def set_ammo(self,ammo):
         """
@@ -63,27 +67,42 @@ class Silo(GImage):
         self._ammo = ammo
         self._label.text = str(ammo)
 
-    # INITIALIZER TO SET THE ATTRIBUTES
+
     def __init__(self,x,y):
+        """
+        Intializes the silo with its starting position and ammo count
+
+        Parameter x: Starting x position of the silo
+        Precondition: An int or float
+
+        Parameter y: Starting y position of the silo
+        Precondiiton: An int or float
+        """
+
+        assert isinstance(x,float) or isinstance(x,int), "inccorect \
+        type for x"
+        assert isinstance(y,float) or isinstance(y,int), "inccorect \
+            type for x"
+
+
         super().__init__(x=x, y=y, width=SILO_WIDTH,
             height=SILO_HEIGHT, source=SILO_IMAGE)
         self._ammo = AMMO_COUNT
         self._label = GLabel(text = str(self._ammo),x = x,
             y = y, font_size = 20)
 
-    # ADDITIONAL METHODS AS NEEDED
+
     def draw(self, view):
         """
         Allows for the silo to display both the image and ammunition count
 
-        Parameter view:
+        Parameter view: Game window where the silo is drawn
         Precondition: View is a GView object
         """
         assert isinstance(view, GView), "Paramter view not instance of GView"
 
         super().draw(view)
         self._label.draw(view)
-
 
 
 class City(GImage):
@@ -128,14 +147,18 @@ class Target(GImage):
 
     # GETTERS AND SETTERS (ONLY ADD IF YOU NEED THEM)
     def get_speed(self):
+        """Returns the current speed of the aiming target."""
+
         return self._speed
+
 
     def set_speed(self,speed):
         """
         Sets the the speed of the target
 
         Parameter speed: intended speed of the target
-        Precondition: speed is an int or float in between 0 and AIM_SPEED_LIMIT
+        Precondition: speed is an int or float in between 0 and
+        AIM_SPEED_LIMIT (inclusive)
         """
 
         #asserting preconditions
@@ -143,7 +166,7 @@ class Target(GImage):
         assert speed >= 0 and speed <= AIM_SPEED_LIMIT
         self._speed = speed
 
-    # INITIALIZER TO SET THE ATTRIBUTES
+
     def __init__(self,x,y):
 
         """
@@ -157,7 +180,6 @@ class Target(GImage):
         Parameter y: y position for where the target shouls start
         Precondition: can only be an integer or float | can only be values
         >= SILO_HEIGHT + AIM_HEIGHT / 2 and <= GAME_HEIGHT - AIM_HEIGHT / 2
-
         """
 
         #asserting preconditions
@@ -171,10 +193,6 @@ class Target(GImage):
         self._speed = 0
 
 
-    # ADDITIONAL METHODS AS NEEDED
-
-
-
 class Bomb(GEllipse):
     """
     A class representing a dropping bomb
@@ -185,42 +203,63 @@ class Bomb(GEllipse):
     that point it is destroyed.
     """
 
-    # LIST ALL HIDDEN ATTRIBUTES HERE
-        #start_x: starting x position of the bomb
-        #start_y: starting y position of the bomb
-        #startTime: How many seconds into the game the bomb should be dropped
-        #destination_x: the x position of the bomb target
-        #destination_y: the y positino of the bomb
-        #_tail: The trail behind the bomb
-            #Invariant: _tail is a GPath Object
-    # GETTERS AND SETTERS (ONLY ADD IF YOU NEED THEM)
+    #Attribute _start_x: starting x position of the bomb
+    #Invariant: An int or a float
+    #
+    #Attribute _start_y: starting y position of the bomb
+    #Invariant: Equal to GAME_HEIGHT
+    #
+    #Attribute _startTime: How many seconds into the game
+        #the bomb should be dropped
+    #Invariant: An int or float
+    #
+    #Attribute _destination_x: the x position of the bomb target
+    #Invariant: An int or a float
+    #
+    #Attribute _destination_y: the y positino of the bomb
+    #Invariant: An int or a float
+    #
+    #Attribute _active: Whether the bomb has started falling
+    #Invairant: A Boolean
+    #
+    #Attribute _tail: The trail behind the bomb
+    #Invariant: _tail is a GPath Object
 
     def get_destination_x(self):
         """ Returns the x destination coordinate of the bomb"""
         return self._destination_x
 
+
     def get_destination_y(self):
         """ Retruns the y destination coordinate of the bomb"""
         return self._destination_y
 
-    # INITIALIZER TO SET THE ATTRIBUTES
+
     def __init__(self, x, destination_x, destination_y, time):
 
         """
         Initializer for bomb object.
 
         Parameter x: The starting x position of the bomb
-        Precondition:
+        Precondition: An int or float
 
         Parameter destination_x: The x position of the bomb target
-        Precondition:
+        Precondition: An int or float
 
         Parameter destination_y: The y position of the bomb target
-        Precondition:
+        Precondition: An int or float
 
         Parameter time: How many seconds into the wave it should start falling
-        Precondition:
+        Precondition: An int or float >=0
         """
+
+        assert isinstance(x,int) or isinstance(x,int), "incorrect type for x"
+        assert isinstance(destination_x,int) or isinstance(destination_x,
+            float), "Incorrect type for destination_x"
+        assert isinstance(destination_y,int) or isinstance(destination_y,
+            float), "Incorrect type for destination_y"
+        assert (isinstance(time,int) or isinstance(time,float)) and time >= 0,\
+            "Incorrect type or value for time"
 
         #super call to the __init__  in GEllipse to create our bombs
         super().__init__(x=x, y=GAME_HEIGHT, width=BOMB_RADIUS*2,
@@ -236,24 +275,28 @@ class Bomb(GEllipse):
             [self._start_x, self._start_y, self.x, self.y],
             linewidth = BOMB_RADIUS, linecolor = BOMB_TAIL)
 
+
     def get_start_time(self):
         """Returns the number of seconds into the wave this bomb starts."""
 
         return self._startTime
+
 
     def get_active(self):
         """Returns the current active status"""
 
         return self._active
 
+
     def set_active(self,active):
         """Changes the active status of the self bomb object
 
-        Parameter: active
+        Parameter active: The intended active status of the bomb
         Preconditions: Must be a boolean
         """
         assert type(active) == bool, "Incorrect type for active"
         self._active = active
+
 
     def send_bomb(self, speed, dt):
         """
@@ -284,9 +327,11 @@ class Bomb(GEllipse):
             self.y = self.y + vy * dt
             self._tail.points = [self._start_x, self._start_y, self.x, self.y]
 
+
     def has_arrived(self):
         """
-        Checks to see if the bomb has arrived at its destination
+        Returns True if the bomb has reached its destination,
+        returns False otherwise.
         """
         if self.y <= self._destination_y:
             return True
@@ -306,10 +351,6 @@ class Bomb(GEllipse):
         super().draw(view)
 
 
-
-    # ADDITIONAL METHODS AS NEEDED
-
-
 class Rocket(GEllipse):
     """
     A class representing a defensive rocket
@@ -324,16 +365,58 @@ class Rocket(GEllipse):
     Any Bomb object that comes in contact with that explosion is destroyed.
     """
     # LIST ALL HIDDEN ATTRIBUTES HERE
+    #Attribute _start_x: starting x position of the rocket
+    #Invariant: An int or a float
+    #
+    #Attribute _start_y: starting y position of the rocket
+    #Invariant: An int or float
+    #
+    #Attribute _destination_x: the x position of the rocekt's destination
+    #Invariant: An int or a float
+    #
+    #Attribute _destination_y: the y positino of the rocekt's destination
+    #Invariant: An int or a float
+    #
+    #Attribute _exploding: Whether the rocket has started exploding
+    #Invairant: A Boolean
+    #
+    #Attribute _tail: The trail behind the Rocket
+    #Invariant: _tail is a GPath Object
 
-    # GETTERS AND SETTERS (ONLY ADD IF YOU NEED THEM)
     def get_exploding(self):
         """
         Returns whether explosion has started.
         """
         return self._exploding
 
-    # INITIALIZER TO SET THE ATTRIBUTES
+
     def __init__(self, x, y, destination_x, destination_y):
+        """
+        Initializer for the Rocket object.
+
+        Parameter x: The starting x position of the rocket
+        Precondition: x is an int or float
+
+        Parameter y: The starting y position of the rocket
+        Precondition: y is an int or float
+
+        Parameter destination_x: The x position of the aiming target
+        at the time the rocket was fired
+        Precondition: destination_x is an int or float
+
+        Parameter destination_y: The y position of the aiming target
+        at the time the rocket was fired
+        Precondition: destination_y is an int or float
+        """
+        assert isinstance(x, int) or isinstance(x,
+            float), "Incorrect type for x"
+        assert isinstance(y, int) or isinstance(y,
+            float), "Incorrect type for y"
+        assert isinstance(destination_x, int) or isinstance(destination_x,
+            float), "Incorrect type for destination_x"
+        assert isinstance(destination_y, int) or isinstance(destination_y,
+            float), "Incorrect type for destination_y"
+
         #super call to the __init__  in GEllipse for the rocket
         super().__init__(x=x, y=y, width = ROCKET_MIN_RADIUS * 2,
             height = ROCKET_MIN_RADIUS * 2, fillcolor = ROCKET_COLOR)
@@ -345,7 +428,8 @@ class Rocket(GEllipse):
         self._tail = GPath(points=
             [self._start_x, self._start_y, self.x, self.y],
             linewidth = ROCKET_MIN_RADIUS, linecolor = ROCKET_TAIL)
-    # ADDITIONAL METHODS AS NEEDED
+
+
     def send_rocket(self, dt):
         """
         Calclualtes distantce to and sends rocket to corresponding target
@@ -375,6 +459,7 @@ class Rocket(GEllipse):
             self.y = self.y + vy * dt
         self._tail.points = [self._start_x, self._start_y, self.x, self.y]
 
+
     def expand(self, dt):
         """
         Increases the size of the circle in each frame
@@ -385,6 +470,7 @@ class Rocket(GEllipse):
         expansion = 2* ROCKET_STEP_RADIUS * dt
         self.width = min(self.width + expansion, 2 * ROCKET_MAX_RADIUS)
         self.height = self.width
+
 
     def draw(self,view):
         """

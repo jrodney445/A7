@@ -12,7 +12,7 @@ module should not contain any classes other than Wave. If you need a new
 class, it should go in the the models.py module.
 
 # Andrew Policastro and Rodney Jones jr | amp464 & rj456
-# DATE COMPLETED HERE
+# December 9th, 2026
 """
 from game2d import *
 from consts import *
@@ -42,22 +42,30 @@ class Wave(object):
     for it. For example, the MissileShielf app probably never needs to access
     the attribute for the target reticule, so there is no need for a getter.
     """
-    pass
+
     # HIDDEN ATTRIBUTES
     # Attribute _data: The information for this wave
     # Invariant: _data is a dictionary containing wave information
     #
     # Attribute _target: The aiming target
-    # Invariant: _target is a Target object
+    # Invariant: _target is a Target object or None
     #
     # Attribute _silos: The missile silos
     # Invariant: _silos is a list of three Silo objects
     #
     # Attribute _cities: The cities to protect
-    # Invariant: _cities is a list of six City objects
+    # Invariant: _cities is a list of zero to six City objects
     #
     # Attribute _rockets: The rockets created by the player
     # Invariant: _rockets is a list of Rocket objects
+    #
+    #Attribute _bombs: The bombs deployed throughout the wave
+    #Invariant: _bombs is a list of Bomb objects
+    #
+    #Attribute _elapsed: The amount of time that has passed
+        #since the start of the game, measured in seconds
+    #Invariant: _elapsed is a float >= 0
+
 
     def __init__(self,data):
         """
@@ -93,9 +101,10 @@ class Wave(object):
         self._rockets = []
         self._create_bombs()
 
+
     def draw(self,view):
         """
-        Draws the silos, cities, and aiming target.
+        Draws the silos, cities, aiming target, rocket, and bombs.
 
         Parameter view: The view used to display the objects
         Precondition: view is a GView object
@@ -116,13 +125,15 @@ class Wave(object):
         if self._target != None:
             self._target.draw(view)
 
+
     def update(self, input, dt):
         """
-        Animates the Target, moving it on the screen
-        based off keyboard input from the user
+        Handles the movement of the target based off keyboard input from
+        the user, the movement of bombs and rockets, and checks to see
+        if the player has lost the game.
 
         Parameter dt: The time since the last animation frame.
-        Precondition: dt is a float.
+        Precondition: dt is a float >= 0
 
         Parameter input: The keyboard input from the user
         Precondition: input is instance of GInput
@@ -130,10 +141,34 @@ class Wave(object):
         assert type(dt) == float, "incorrect value for dt"
         assert isinstance(input,GInput), "input is not associated with the GInput class"
 
-        #setting up the speed equation
-        speed = dt*AIM_SPEED_STEP
-        #addding dt to elapsed time
+        #adding dt to elapsed time
         self._elapsed += dt
+
+        self._move_target(input,dt)
+        self._fire_rockets(input)
+        self._move_rockets(dt)
+        self._move_bombs(dt)
+        self._remove_rockets()
+
+        if self.has_lost():
+            self._bombs.clear()
+            self._target = None
+            self._rockets.clear()
+
+
+    def _move_target(self,input,dt):
+        """
+        Moves the target based off keyboard input
+
+        Parameter input: keyboard input from the user
+        Precondition: input is a GInput object
+
+        Parameter dt: Amount of time since the previous frame (in seconds)
+        Precondition: dt is a float >=0
+        """
+
+        assert isinstance(input,GInput), "input not instance of GInput"
+        assert isinstance(dt,float) and dt >= 0, "Incorrect type or value for dt"
 
         # Increase the target's stored speed while a key is held
         if (input.is_key_down('up') or input.is_key_down('down') or
@@ -161,6 +196,17 @@ class Wave(object):
         self._target.y = max(SILO_HEIGHT + AIM_HEIGHT / 2,
             min(self._target.y, GAME_HEIGHT - AIM_HEIGHT / 2))
 
+
+    def _fire_rockets(self, input):
+        """
+        Fires rocket from the corresponding silo based off of input.
+
+        Parameter input: keyboard input from the user
+        Precondition: input is a GInput object
+        """
+
+        assert isinstance(input,GInput), "input not instance of GInput"
+
         for i in range(3):
             if input.is_key_pressed(str(i+1)):
                 silo = self._silos[i]
@@ -170,11 +216,29 @@ class Wave(object):
                     self._target.y)
                     self._rockets.append(rocket)
 
+
+    def _move_rockets(self,dt):
+        """
+        Moves rockets toward their destinations and expands exploding rockets
+
+        Parameter dt: Amount of time since the previous frame (in seconds)
+        Precondition: dt is a float >=0
+        """
+
+        assert isinstance(dt,float) and dt >= 0, "Incorrect type or value for dt"
+
         for rocket in self._rockets:
             if rocket.get_exploding():
                 rocket.expand(dt)
             else:
                 rocket.send_rocket(dt)
+
+
+    def _remove_rockets(self):
+        """
+        Removes rockets that have reached their max explosion radius.
+        """
+
         finished = []
         for rocket in self._rockets:
             if rocket.width >= 2 * ROCKET_MAX_RADIUS:
@@ -182,35 +246,80 @@ class Wave(object):
         for rocket in finished:
             self._rockets.remove(rocket)
 
-        destroyed = []
 
+    def _check_explosion(self, bomb):
+        """
+        Returns True if the rocket explosion radius has extended to a bomb,
+        return False otherwise
+
+        Parameter bomb: The bomb being checked
+        Precondition: bomb is a Bomb object
+        """
+
+        assert isinstance(bomb,Bomb), "bomb not a Bomb object"
+
+        for rocket in self._rockets:
+            if rocket.get_exploding():
+                exRadius = rocket.width/2
+                d = ((bomb.x-rocket.x)**2+(bomb.y-rocket.y)**2)**0.5
+                if d <= exRadius:
+                    return True
+        return False
+
+
+    def _detonate_bomb(self,bomb):
+        """
+        Detonates the bomb by removing the corresponding city or
+        setting the ammo of the corresponding silo to zero.
+
+
+        Parameter bomb: The bomb that has reached its destination
+        Precondition: bomb is a Bomb object
+        """
+
+        assert isinstance(bomb,Bomb), "bomb not a Bomb object"
+
+        for silo in self._silos:
+            if (silo.x == bomb.get_destination_x() and
+                silo.top == bomb.get_destination_y()):
+                silo.set_ammo(0)
+                break
+
+        for city in self._cities:
+            if (city.x == bomb.get_destination_x() and
+                city.top == bomb.get_destination_y()):
+                self._cities.remove(city)
+                break
+
+
+    def _move_bombs(self,dt):
+        """
+
+        Deploys and moves the bombs, and removes them if they have
+        detonated or made contact with a rocket explosion.
+
+        Parameter dt: Amount of time since the previous frame (in seconds)
+        Precondition: dt is a float >=0
+        """
+
+        assert isinstance(dt,float) and dt >= 0, "Incorrect type or value for dt"
+
+        destroyed = []
         for bomb in self._bombs:
             start = bomb.get_start_time()
             elapsed = self._elapsed
             if elapsed >= start:
                 bomb.set_active(True)
                 bomb.send_bomb(self._data["speed"],dt)
+                if self._check_explosion(bomb):
+                    destroyed.append(bomb)
+                    continue
                 if bomb.has_arrived():
-                    for silo in self._silos:
-                        if (silo.x == bomb.get_destination_x() and
-                            silo.top == bomb.get_destination_y()):
-                            silo.set_ammo(0)
-                            break
-
-                    for city in self._cities:
-                        if (city.x == bomb.get_destination_x() and
-                            city.top == bomb.get_destination_y()):
-                            self._cities.remove(city)
-                            break
-
+                    self._detonate_bomb(bomb)
                     destroyed.append(bomb)
 
         for bomb in destroyed:
             self._bombs.remove(bomb)
-
-        if self.has_lost():
-            self._bombs.clear()
-            self._target = None
 
 
     def _create_bombs(self):
@@ -246,3 +355,30 @@ class Wave(object):
             return True
         else:
             return False
+
+
+    def has_won(self):
+        """
+        Returns True if the player has won the game. Player wins the game
+        once _bombs and _rockets are empty and at least one city is
+        still standing.
+        """
+        if (len(self._bombs) == 0 and len(self._rockets) == 0 and
+            len(self._cities) >= 1):
+                return True
+        else:
+            return False
+
+
+    def calc_score(self):
+        """
+        Returns the total score of the game using the constants SCORE_AMMO
+        AND SCORE_CITY
+        """
+
+        ammoLeft = 0
+        for silo in self._silos:
+            ammoLeft += silo.get_ammo()
+        cityLeft = len(self._cities)
+        score = ((ammoLeft*SCORE_AMMO) + (cityLeft*SCORE_CITY))
+        return score
